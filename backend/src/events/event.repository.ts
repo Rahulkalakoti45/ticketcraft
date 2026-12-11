@@ -1,11 +1,12 @@
-import { type PrismaClient, type Event as EventRow } from '@prisma/client';
-import type { Event, EventChanges, NewEvent } from './event.types';
+import { Prisma, type PrismaClient, type Event as EventRow } from '@prisma/client';
+import type { Event, EventChanges, EventFilters, NewEvent } from './event.types';
 
 /** What the events feature needs from storage. */
 export interface EventRepository {
   findById(id: string): Promise<Event | null>;
   findByCode(code: string): Promise<Event | null>;
   listUpcoming(now: Date): Promise<Event[]>;
+  search(filters: EventFilters, now: Date): Promise<Event[]>;
   create(event: NewEvent): Promise<Event>;
   update(id: string, changes: EventChanges): Promise<Event>;
   delete(id: string): Promise<void>;
@@ -24,6 +25,29 @@ export const toEvent = (row: EventRow): Event => ({
   seatsAvailable: row.seatsAvailable,
 });
 
+const contains = (value: string) => ({ contains: value, mode: Prisma.QueryMode.insensitive });
+
+/** Translates search filters into a Prisma where-clause. Only upcoming events match. */
+export function buildSearchWhere(f: EventFilters, now: Date): Prisma.EventWhereInput {
+  const startsAt: Prisma.DateTimeFilter = { gt: now };
+  if (f.from && f.from > now) startsAt.gte = f.from;
+  if (f.to) startsAt.lte = f.to;
+
+  const ticketPrice: Prisma.DecimalFilter = {};
+  if (f.minPrice !== undefined) ticketPrice.gte = f.minPrice;
+  if (f.maxPrice !== undefined) ticketPrice.lte = f.maxPrice;
+
+  const where: Prisma.EventWhereInput = { startsAt };
+  if (Object.keys(ticketPrice).length) where.ticketPrice = ticketPrice;
+  if (f.name) where.name = contains(f.name);
+  if (f.venue) where.venue = contains(f.venue);
+  if (f.category) where.category = f.category;
+  if (f.text) {
+    where.OR = [{ name: contains(f.text) }, { venue: contains(f.text) }, { code: contains(f.text) }];
+  }
+  return where;
+}
+
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -40,6 +64,14 @@ export class PrismaEventRepository implements EventRepository {
   async listUpcoming(now: Date) {
     const rows = await this.prisma.event.findMany({
       where: { startsAt: { gt: now } },
+      orderBy: { startsAt: 'asc' },
+    });
+    return rows.map(toEvent);
+  }
+
+  async search(filters: EventFilters, now: Date) {
+    const rows = await this.prisma.event.findMany({
+      where: buildSearchWhere(filters, now),
       orderBy: { startsAt: 'asc' },
     });
     return rows.map(toEvent);

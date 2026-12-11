@@ -40,3 +40,33 @@ export const updateEventSchema = createEventSchema
 export const addSeatsSchema = z.object({
   seats: z.number().int('Seats must be a whole number').min(1, 'Add at least 1 seat').max(1_000_000),
 });
+
+const optionalText = z.string().trim().max(120).optional().transform((s) => s || undefined);
+const queryNumber = z.coerce.number({ invalid_type_error: 'Must be a number' }).min(0).optional();
+const queryDate = z
+  .string()
+  .datetime({ offset: true, message: 'Must be an ISO date-time' })
+  .transform((s) => new Date(s))
+  .optional();
+
+/** Query string of GET /api/events/search. Every filter is optional. */
+export const searchEventsSchema = z
+  .object({
+    q: optionalText,
+    name: optionalText,
+    venue: optionalText,
+    category: categorySchema.optional(),
+    from: queryDate,
+    to: queryDate,
+    minPrice: queryNumber,
+    maxPrice: queryNumber,
+  })
+  .refine((f) => f.minPrice === undefined || f.maxPrice === undefined || f.minPrice <= f.maxPrice, {
+    message: 'minPrice cannot be greater than maxPrice',
+    path: ['minPrice'],
+  })
+  .refine((f) => !f.from || !f.to || f.from <= f.to, {
+    message: 'from cannot be after to',
+    path: ['from'],
+  })
+  .transform(({ q, ...rest }) => ({ ...rest, text: q }));

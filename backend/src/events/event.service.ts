@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { Clock } from '../shared/clock';
 import { badRequest, conflict, notFound } from '../shared/errors';
 import type { EventRepository } from './event.repository';
-import type { Event, EventChanges, NewEvent } from './event.types';
+import type { Event, EventChanges, EventFilters, NewEvent } from './event.types';
 
 export class EventService {
   constructor(
@@ -12,6 +12,10 @@ export class EventService {
 
   listUpcoming(): Promise<Event[]> {
     return this.events.listUpcoming(this.clock.now());
+  }
+
+  search(filters: EventFilters): Promise<Event[]> {
+    return this.events.search(filters, this.clock.now());
   }
 
   async get(id: string): Promise<Event> {
