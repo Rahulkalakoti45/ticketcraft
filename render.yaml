@@ -1,20 +1,22 @@
-# Render blueprint for the API. Create a PostgreSQL database (Render or Neon),
-# then set DATABASE_URL and CORS_ORIGIN (your Vercel URL) in the dashboard.
+# Render Blueprint: one free web service (API + web app) and one free PostgreSQL database.
+# Render dashboard → New → Blueprint → pick this repository → Apply.
 services:
   - type: web
-    name: ticketcraft-api
-    runtime: node
-    rootDir: backend
+    name: ticketcraft
+    runtime: docker
+    dockerfilePath: ./Dockerfile
     plan: free
-    buildCommand: npm ci && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && node dist/src/server.js
     healthCheckPath: /api/health
+    autoDeploy: true
     envVars:
       - key: DATABASE_URL
-        sync: false
-      - key: CORS_ORIGIN
-        sync: false
+        fromDatabase:
+          name: ticketcraft-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
-      - key: NODE_VERSION
-        value: "22"
+
+databases:
+  - name: ticketcraft-db
+    plan: free
+    databaseName: ticketcraft

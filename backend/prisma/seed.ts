@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 
 /**
  * Demo data: one admin, one user and a spread of upcoming events.
- * Safe to run more than once (upserts by email and event code).
+ * Safe to run more than once: existing users and events are left untouched.
  */
 const prisma = new PrismaClient();
 
@@ -56,7 +56,9 @@ async function main() {
       name: e.name, venue: e.venue, category: e.category,
       startsAt: daysFromNow(e.days, e.hour), ticketPrice: e.price, seatsAvailable: e.seats,
     };
-    await prisma.event.upsert({ where: { code: e.code }, update: data, create: { code: e.code, ...data } });
+    // Create missing events only: the server re-runs this on every start,
+    // and must never reset seats that customers have already booked.
+    await prisma.event.upsert({ where: { code: e.code }, update: {}, create: { code: e.code, ...data } });
   }
   console.log(`Seeded ${events.length} events. Admin: ${admin.email}`);
 }
