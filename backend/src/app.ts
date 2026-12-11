@@ -8,6 +8,10 @@ import { errorHandler, notFoundHandler } from './shared/errorHandler';
 import { TokenService } from './auth/token';
 import { AuthService } from './auth/auth.service';
 import { authRoutes } from './auth/auth.routes';
+import { requireAuth } from './auth/auth.middleware';
+import { PrismaEventRepository } from './events/event.repository';
+import { EventService } from './events/event.service';
+import { eventRoutes } from './events/event.routes';
 
 export interface AppDependencies {
   prisma: PrismaClient;
@@ -32,7 +36,11 @@ export function createApp({ prisma, config, clock = systemClock }: AppDependenci
   const tokens = new TokenService(config.jwtSecret, config.jwtExpiresIn);
   const auth = new AuthService(prisma, tokens, config.bcryptRounds);
 
+  const events = new EventService(new PrismaEventRepository(prisma), clock);
+  const authenticated = requireAuth(tokens);
+
   app.use('/api/auth', authRoutes(auth));
+  app.use('/api/events', authenticated, eventRoutes(events));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
