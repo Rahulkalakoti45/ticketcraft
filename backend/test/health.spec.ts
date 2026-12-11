@@ -19,3 +19,14 @@ describe('GET /api/health', () => {
     expect(res.body.error.code).toBe('ROUTE_NOT_FOUND');
   });
 });
+
+describe('GET /api/docs', () => {
+  it('serves the interactive API documentation', async () => {
+    const { api } = buildTestApp();
+
+    const res = await api.get('/api/docs/').redirects(1);
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('swagger');
+  });
+});

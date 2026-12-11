@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
 import type { PrismaClient } from '@prisma/client';
 import type { AppConfig } from './config';
 import { type Clock, systemClock } from './shared/clock';
@@ -17,6 +18,7 @@ import { BookingService } from './bookings/booking.service';
 import { bookingRoutes, eventBookingRoutes } from './bookings/booking.routes';
 import { StatsService } from './admin/stats.service';
 import { adminRoutes } from './admin/admin.routes';
+import { openApiDocument } from './docs/openapi';
 
 export interface AppDependencies {
   prisma: PrismaClient;
@@ -31,8 +33,10 @@ export interface AppDependencies {
 export function createApp({ prisma, config, clock = systemClock }: AppDependencies) {
   const app = express();
   app.use(helmet());
-  app.use(cors({ origin: config.corsOrigin }));
+  app.use(cors({ origin: config.corsOrigins }));
   app.use(express.json({ limit: '100kb' }));
+
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', time: clock.now().toISOString() });

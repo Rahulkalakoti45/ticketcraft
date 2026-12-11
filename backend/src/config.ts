@@ -2,7 +2,8 @@ export interface AppConfig {
   jwtSecret: string;
   jwtExpiresIn: string;
   bcryptRounds: number;
-  corsOrigin: string;
+  /** Allowed browser origins; '*' allows any. Set CORS_ORIGIN as a comma-separated list. */
+  corsOrigins: string | string[];
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -12,6 +13,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     jwtSecret,
     jwtExpiresIn: env.JWT_EXPIRES_IN ?? '1d',
     bcryptRounds: Number(env.BCRYPT_ROUNDS ?? 10),
-    corsOrigin: env.CORS_ORIGIN ?? '*',
+    corsOrigins: parseOrigins(env.CORS_ORIGIN),
   };
+}
+
+function parseOrigins(value: string | undefined): string | string[] {
+  if (!value || value.trim() === '*') return '*';
+  return value.split(',').map((o) => o.trim()).filter(Boolean);
 }
