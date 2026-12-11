@@ -3,6 +3,7 @@
 # Text is left as it was, except that personal data is redacted:
 #   - the words you pass (email names, account names, secrets) and personal gmail addresses
 #   - screenshots of the author's desktop (.webp images), which show unrelated private things
+#   - attached PDF files, which belong to the company that set the assessment
 # Usage: scripts/export-chat-history.sh <word-to-redact> [<word-to-redact> ...]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -40,6 +41,12 @@ def blank(node):
     for d in walk(node):
         if d.get('type') == 'tool_result' and d.get('tool_use_id') in screenshot_reads:
             d['content'] = '[screenshot redacted: shows private information]'
+    for d in walk(node):
+        if d.get('type') == 'document':
+            d.clear()
+            d.update(type='text', text='[PDF removed: company document]')
+        elif d.get('type') == 'pdf' and isinstance(d.get('file'), dict):
+            d['file']['base64'] = ''
     for d in walk(node):
         for key, value in list(d.items()):
             if isinstance(value, dict) and value.get('type') == 'base64' and is_screenshot(value):
