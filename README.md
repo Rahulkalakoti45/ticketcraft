@@ -11,7 +11,7 @@ Log in as `demo@ticketcraft.dev` / `Demo@12345`, or as admin with `admin@ticketc
 **Highlights**
 
 - 🔒 **Overselling is impossible.** Seats are taken with one conditional SQL update, proven by a test that fires 20 bookings at the same moment for 5 seats ([why](docs/decisions.md#1-seats-are-taken-with-one-conditional-update)).
-- 🧪 **182 automated tests**: 122 backend (unit and integration against real PostgreSQL), 58 frontend, and end-to-end tests in a real browser. Backend coverage 94%, frontend 89%.
+- 🧪 **190 automated tests**: 127 backend (unit and integration against real PostgreSQL), 61 frontend, and 2 end-to-end journeys in a real browser. Backend coverage 94%, frontend 89%.
 - 🧬 **Mutation testing** with Stryker scores **97.5%** on the business logic: the tests catch deliberately broken code, not just run it ([how it changed the design](docs/decisions.md#2-the-database-decides-the-service-explains)).
 - 🔴🟢🔵 **Red → green → refactor** is visible in the commit history: every feature starts with a `test:` commit that fails.
 - 🚀 Deployed on Railway; one-command local setup with Docker; CI on GitHub Actions; interactive API docs.
@@ -191,10 +191,10 @@ Errors always look like this:
 ## Testing
 
 ```bash
-cd backend && npm test             # 122 tests: integration (real PostgreSQL) + unit
+cd backend && npm test             # 127 tests: integration (real PostgreSQL) + unit
 cd backend && npm run test:unit    # unit tests only, no database, ~1 second
 cd backend && npm run test:mutation
-cd frontend && npm test            # 58 component and page tests
+cd frontend && npm test            # 61 component and page tests
 cd e2e && npm install && npm test  # browser journeys (starts the servers if needed)
 ./scripts/test-report.sh           # runs everything and writes docs/test-report.md
 ```
@@ -203,8 +203,8 @@ cd e2e && npm install && npm test  # browser journeys (starts the servers if nee
 
 | Suite | Tests | Coverage |
 |---|---|---|
-| Backend | 122 passed | 94% lines, 96% branches |
-| Frontend | 58 passed | 89% lines, 86% branches |
+| Backend | 127 passed | 94% lines, 96% branches |
+| Frontend | 61 passed | 89% lines, 87% branches |
 | End-to-end | 2 journeys passed | admin creates → user registers, searches, books, cancels → admin deletes |
 | Mutation (Stryker) | 97.5% score | `booking.service` 100%, `event.service` 95% |
 
