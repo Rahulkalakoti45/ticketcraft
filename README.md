@@ -241,11 +241,19 @@ I used AI throughout this project, openly, as the brief asks. Every commit that 
 - Commit messages say which tests came first and which were added after the code.
 - Every decision in [docs/assumptions.md](docs/assumptions.md) is written down with its reason so it can be questioned and defended.
 
-> _✏️ Add here what **you** reviewed, changed or rejected yourself (for example a rule you questioned, a test you rewrote, a suggestion you turned down). Only list what you actually did._
+- I set the direction at each step: research Incubyte's way of working first, then pick the features that fit the brief, then build, then publish. I went with the recommendation to skip ideas that did not fit (blockchain tickets, timed seat holds), because they conflict with the brief or cost too much time.
+- I asked for an honest rating of the result instead of praise, and acted on the gaps it named.
 
 **Reflection**
 
-> _✏️ Write this part yourself, in your own words, before submitting: what AI sped up, where you had to correct or question it, what you learned, and how you would use it differently next time. The interview will ask about it._
+This was a great learning experience. Claude Code explained the reason behind each choice as it worked, and I learned a lot of wonderful things I had not seen before:
+
+- **TDD is a way of thinking, not just testing.** Writing the failing test first forced every business rule in the brief to be stated exactly before any code existed: what happens at exactly zero seats, at the exact second an event starts, when the same cancel arrives twice.
+- **Race conditions are real.** I learned why "read the seats, check, then write" can oversell the last ticket, and how one conditional `UPDATE` inside a transaction makes overselling impossible. Seeing a test fire 20 bookings at once and sell exactly 5 seats made it concrete.
+- **Coverage is not the same as good tests.** Mutation testing showed tests that ran the code but would not have noticed it was wrong. Fixing them took the score from 61% to 97.5%, and even showed that one check in the code was redundant.
+- **Design for testing.** Injecting a clock and putting services behind repository interfaces is what made fast, reliable tests possible.
+
+AI made me much faster: in one afternoon I could build, test and document a full-stack app with CI. The flip side is that speed means nothing unless I understand the code I submit. So I am going through every decision in `docs/decisions.md` and `docs/assumptions.md` until I can explain and defend it myself. Next time I would write more of the tests by hand first and use AI to challenge them, rather than to draft them.
 
 ## What I would do next
 
