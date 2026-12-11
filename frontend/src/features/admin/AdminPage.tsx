@@ -60,9 +60,9 @@ export function AdminPage() {
       {events.isError && <ErrorMessage message={messageOf(events.error)} />}
       {events.data?.length === 0 && <EmptyState title="No upcoming events">Create the first one.</EmptyState>}
       {events.data && events.data.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-brand-100 bg-white">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-brand-50 text-xs font-semibold tracking-wider text-brand-600 uppercase">
+        <div className="rounded-2xl border md:overflow-x-auto md:border border-brand-100 bg-white">
+          <table className="w-full text-left text-sm max-md:block md:min-w-[760px]">
+            <thead className="max-md:sr-only bg-brand-50 text-xs font-semibold tracking-wider text-brand-600 uppercase">
               <tr>
                 <th className="px-5 py-3">Event</th>
                 <th className="px-5 py-3">Date</th>
@@ -73,22 +73,22 @@ export function AdminPage() {
                 <th className="px-5 py-3"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-brand-100 max-md:block">
               {events.data.map((e) => {
                 const sold = soldByEvent.get(e.id);
                 return (
-                  <tr key={e.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3">
+                  <tr key={e.id} className="hover:bg-slate-50/60 max-md:grid max-md:grid-cols-4 max-md:gap-x-3 max-md:gap-y-2 max-md:p-4">
+                    <td className="px-5 py-3 max-md:col-span-4 max-md:p-0">
                       <p className="font-semibold text-brand-900">{e.name}</p>
                       <p className="font-mono text-xs text-slate-400">{e.code} · {e.venue}</p>
                     </td>
-                    <td className="px-5 py-3 whitespace-nowrap text-slate-600">{formatEventDate(e.startsAt)}</td>
-                    <td className="px-5 py-3 text-right">{formatPrice(e.ticketPrice)}</td>
-                    <td className="px-5 py-3 text-right">{sold?.ticketsSold ?? 0}</td>
-                    <td className={`px-5 py-3 text-right font-semibold ${e.seatsAvailable === 0 ? 'text-rose-600' : ''}`}>{e.seatsAvailable}</td>
-                    <td className="px-5 py-3 text-right font-semibold">{formatMoney(sold?.revenue ?? 0)}</td>
-                    <td className="px-5 py-3">
-                      <div className="flex justify-end gap-1">
+                    <td className="px-5 py-3 whitespace-nowrap text-slate-600 max-md:col-span-4 max-md:p-0">{formatEventDate(e.startsAt)}</td>
+                    <td className="px-5 py-3 text-right max-md:p-0 max-md:text-left max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-slate-500 max-md:before:content-['Price']">{formatPrice(e.ticketPrice)}</td>
+                    <td className="px-5 py-3 text-right max-md:p-0 max-md:text-left max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-slate-500 max-md:before:content-['Sold']">{sold?.ticketsSold ?? 0}</td>
+                    <td className={`px-5 py-3 text-right font-semibold max-md:p-0 max-md:text-left max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-slate-500 max-md:before:content-['Left'] ${e.seatsAvailable === 0 ? 'text-rose-600' : ''}`}>{e.seatsAvailable}</td>
+                    <td className="px-5 py-3 text-right font-semibold max-md:p-0 max-md:text-left max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-slate-500 max-md:before:content-['Revenue']">{formatMoney(sold?.revenue ?? 0)}</td>
+                    <td className="px-5 py-3 max-md:col-span-4 max-md:p-0">
+                      <div className="flex justify-end gap-1 max-md:justify-start">
                         <Action label={`Edit ${e.name}`} onClick={() => setDialog({ kind: 'edit', event: e })}>Edit</Action>
                         <Action label={`Add seats to ${e.name}`} onClick={() => setDialog({ kind: 'seats', event: e })}>+ Seats</Action>
                         <Action label={`Delete ${e.name}`} danger onClick={() => setDialog({ kind: 'delete', event: e })}>Delete</Action>

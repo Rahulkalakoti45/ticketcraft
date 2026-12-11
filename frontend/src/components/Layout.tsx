@@ -15,7 +15,7 @@ export function Layout() {
       <header className="sticky top-0 z-40 border-b border-brand-100 bg-white/95 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3" aria-label="Main">
           <NavLink to="/" aria-label="TicketCraft home">
-            <Logo className="max-sm:text-base" />
+            <Logo compact />
           </NavLink>
           <div className="flex items-center gap-1 sm:gap-2">
             <NavLink to="/" end className={linkClass}>Events</NavLink>

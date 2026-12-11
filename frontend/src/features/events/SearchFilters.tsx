@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CATEGORIES, type Category, type EventFilters } from '../../api/types';
 import { categoryLabel } from '../../lib/format';
 
@@ -12,6 +13,7 @@ const small =
 export function SearchFilters({ filters, onChange }: Props) {
   const set = (patch: EventFilters) => onChange({ ...filters, ...patch });
   const active = Object.values(filters).some(Boolean);
+  const [showMore, setShowMore] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -26,7 +28,7 @@ export function SearchFilters({ filters, onChange }: Props) {
         />
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
+      <div className="flex gap-2 overflow-x-auto p-0.5 sm:flex-wrap" role="group" aria-label="Category">
         <Chip active={!filters.category} onClick={() => set({ category: '' })}>All</Chip>
         {CATEGORIES.map((c: Category) => (
           <Chip key={c} active={filters.category === c} onClick={() => set({ category: filters.category === c ? '' : c })}>
@@ -35,7 +37,17 @@ export function SearchFilters({ filters, onChange }: Props) {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <button
+        type="button"
+        aria-expanded={showMore}
+        aria-controls="more-filters"
+        onClick={() => setShowMore((open) => !open)}
+        className="text-sm font-semibold text-brand-600 underline-offset-4 hover:underline md:hidden"
+      >
+        {showMore ? 'Fewer filters' : 'More filters'}
+      </button>
+
+      <div id="more-filters" className={`grid-cols-2 gap-3 md:grid md:grid-cols-5 ${showMore ? 'grid' : 'hidden'}`}>
         <label className="space-y-1 text-xs font-medium text-slate-600">
           From
           <input type="date" value={filters.from ?? ''} onChange={(e) => set({ from: e.target.value })} className={small} />
@@ -73,7 +85,7 @@ function Chip({ active, children, onClick }: { active: boolean; children: React.
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+      className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
         active ? 'bg-brand-600 text-white' : 'bg-white text-brand-600 ring-1 ring-brand-200 hover:bg-brand-100'
       }`}
     >

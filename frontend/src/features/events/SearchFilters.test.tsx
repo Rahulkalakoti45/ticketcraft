@@ -24,4 +24,12 @@ describe('SearchFilters', () => {
 
     expect(onChange).toHaveBeenCalledWith({});
   });
+
+  it('has a button that opens and closes the date and price filters on small screens', async () => {
+    render(<SearchFilters filters={{}} onChange={vi.fn()} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'More filters' }));
+
+    expect(screen.getByRole('button', { name: 'Fewer filters' })).toHaveAttribute('aria-expanded', 'true');
+  });
 });
