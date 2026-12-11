@@ -15,6 +15,8 @@ import { eventRoutes } from './events/event.routes';
 import { PrismaBookingRepository } from './bookings/booking.repository';
 import { BookingService } from './bookings/booking.service';
 import { bookingRoutes, eventBookingRoutes } from './bookings/booking.routes';
+import { StatsService } from './admin/stats.service';
+import { adminRoutes } from './admin/admin.routes';
 
 export interface AppDependencies {
   prisma: PrismaClient;
@@ -47,6 +49,7 @@ export function createApp({ prisma, config, clock = systemClock }: AppDependenci
   app.use('/api/auth', authRoutes(auth));
   app.use('/api/events', authenticated, eventBookingRoutes(bookings), eventRoutes(events));
   app.use('/api/bookings', authenticated, bookingRoutes(bookings));
+  app.use('/api/admin', authenticated, adminRoutes(new StatsService(prisma, clock)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
