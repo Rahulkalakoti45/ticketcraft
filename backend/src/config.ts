@@ -4,6 +4,8 @@ export interface AppConfig {
   bcryptRounds: number;
   /** Allowed browser origins; '*' allows any. Set CORS_ORIGIN as a comma-separated list. */
   corsOrigins: string | string[];
+  /** Folder with the built web app to serve, if this server should host it too. */
+  staticDir?: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -14,6 +16,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     jwtExpiresIn: env.JWT_EXPIRES_IN ?? '1d',
     bcryptRounds: Number(env.BCRYPT_ROUNDS ?? 10),
     corsOrigins: parseOrigins(env.CORS_ORIGIN),
+    staticDir: env.STATIC_DIR || undefined,
   };
 }
 

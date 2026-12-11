@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -55,7 +56,17 @@ export function createApp({ prisma, config, clock = systemClock }: AppDependenci
   app.use('/api/bookings', authenticated, bookingRoutes(bookings));
   app.use('/api/admin', authenticated, adminRoutes(new StatsService(prisma, clock)));
 
+  if (config.staticDir) serveWebApp(app, config.staticDir);
+
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
+}
+
+/** Serves the built React app; any non-API path gets index.html so client-side routes work. */
+function serveWebApp(app: express.Express, dir: string) {
+  app.use(express.static(dir, { index: false, maxAge: '1h' }));
+  app.get(/^\/(?!api(\/|$)).*/, (_req, res) => {
+    res.sendFile(path.resolve(dir, 'index.html'));
+  });
 }
