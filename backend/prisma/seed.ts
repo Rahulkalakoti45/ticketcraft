@@ -8,10 +8,11 @@ import bcrypt from 'bcryptjs';
  */
 const prisma = new PrismaClient();
 
+/** A date `days` from today at `hour` o'clock India time (UTC+5:30). */
 const daysFromNow = (days: number, hour = 19) => {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + days);
-  d.setUTCHours(hour, 0, 0, 0);
+  d.setUTCHours(hour - 5, -30, 0, 0);
   return d;
 };
 

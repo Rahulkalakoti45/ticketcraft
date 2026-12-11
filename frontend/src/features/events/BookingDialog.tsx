@@ -3,7 +3,7 @@ import type { TicketEvent } from '../../api/types';
 import { Button } from '../../components/Button';
 import { ErrorMessage, messageOf } from '../../components/ErrorMessage';
 import { Modal } from '../../components/Modal';
-import { maxTicketsFor } from '../../lib/eventStatus';
+import { MAX_TICKETS_PER_BOOKING, maxTicketsFor, seatsLabel } from '../../lib/eventStatus';
 import { formatEventDate, formatPrice } from '../../lib/format';
 
 interface Props {
@@ -66,7 +66,9 @@ export function BookingDialog({ event, onClose, onConfirm }: Props) {
         <Button className="w-full" onClick={confirm} loading={submitting}>
           Confirm booking
         </Button>
-        <p className="text-center text-xs text-slate-400">Up to {max} tickets per booking</p>
+        <p className="text-center text-xs text-slate-400">
+          {max < MAX_TICKETS_PER_BOOKING ? seatsLabel(event.seatsAvailable) : `Up to ${max} tickets per booking`}
+        </p>
       </div>
     </Modal>
   );

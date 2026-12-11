@@ -3,9 +3,14 @@ import type { Category } from '../api/types';
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const rupeesWithPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
 
-export function formatPrice(amount: number): string {
-  if (amount === 0) return 'Free';
+/** A money amount, e.g. revenue: ₹1,499 or ₹49.50. */
+export function formatMoney(amount: number): string {
   return Number.isInteger(amount) ? rupees.format(amount) : rupeesWithPaise.format(amount);
+}
+
+/** A ticket price: like formatMoney, but a zero price reads as Free. */
+export function formatPrice(amount: number): string {
+  return amount === 0 ? 'Free' : formatMoney(amount);
 }
 
 export function categoryLabel(category: Category): string {

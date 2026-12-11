@@ -1,4 +1,4 @@
-import { formatPrice, categoryLabel } from './format';
+import { categoryLabel, formatMoney, formatPrice } from './format';
 
 describe('formatPrice', () => {
   it('formats whole rupees without decimals', () => {
@@ -17,5 +17,11 @@ describe('formatPrice', () => {
 describe('categoryLabel', () => {
   it('turns an enum value into a readable label', () => {
     expect(categoryLabel('CONFERENCE')).toBe('Conference');
+  });
+});
+
+describe('formatMoney', () => {
+  it('shows zero as an amount, not as Free', () => {
+    expect(formatMoney(0)).toBe('₹0');
   });
 });
