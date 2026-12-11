@@ -1,11 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin } from '../auth/auth.middleware';
 import type { EventService } from './event.service';
-import type { Event } from './event.types';
+import { toEventDto } from './event.dto';
 import { addSeatsSchema, createEventSchema, searchEventsSchema, updateEventSchema } from './event.schema';
-
-/** JSON shape of an event in API responses. */
-export const toEventDto = (e: Event) => ({ ...e, startsAt: e.startsAt.toISOString() });
 
 export function eventRoutes(events: EventService) {
   const router = Router();
