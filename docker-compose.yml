@@ -1,0 +1,40 @@
+# One command to run everything:  docker compose up --build
+# App: http://localhost:8080   API docs: http://localhost:8080/api/docs
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ticketcraft
+      POSTGRES_PASSWORD: ticketcraft
+      POSTGRES_DB: ticketcraft
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketcraft"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://ticketcraft:ticketcraft@db:5432/ticketcraft
+      JWT_SECRET: docker-local-secret-change-me
+      CORS_ORIGIN: http://localhost:8080
+      PORT: 4000
+    depends_on:
+      db:
+        condition: service_healthy
+    # Migrate, load demo data, start.
+    command: sh -c "npx prisma migrate deploy && node dist/prisma/seed.js && node dist/src/server.js"
+    ports:
+      - "4000:4000"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  db-data:
