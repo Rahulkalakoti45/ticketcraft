@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+reports/
+.env
+.env.local
+*.log
+.DS_Store
+.stryker-tmp/
+playwright-report/
+test-results/
