@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { Button } from '../../components/Button';
 import { ErrorMessage, messageOf } from '../../components/ErrorMessage';
+import { Logo } from '../../components/Logo';
 import { Field, inputClass } from '../../components/Field';
 import { useAuth } from './AuthContext';
 
@@ -53,26 +54,28 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-fuchsia-600/40 blur-3xl" aria-hidden />
-        <div className="absolute -right-24 -bottom-24 h-96 w-96 rounded-full bg-indigo-600/40 blur-3xl" aria-hidden />
-        <Link to="/" className="relative text-2xl font-extrabold">🎟️ TicketCraft</Link>
-        <div className="relative space-y-4">
-          <p className="text-4xl leading-tight font-extrabold">
+      <aside className="hidden border-r border-brand-100 bg-brand-50 p-12 lg:flex lg:flex-col lg:justify-between">
+        <Link to="/">
+          <Logo />
+        </Link>
+        <div className="space-y-4">
+          <p className="font-display text-4xl leading-tight font-semibold text-brand-600">
             Concerts, conferences,
             <br />
             sports and theatre.
           </p>
-          <p className="max-w-md text-slate-300">One place to discover live events and book seats in seconds, with tickets that live in your pocket.</p>
+          <p className="max-w-md text-slate-600">Find a live event, book your seats and keep the ticket on your phone.</p>
         </div>
-        <p className="relative text-sm text-slate-400">Built test-first with care.</p>
+        <p className="text-sm text-slate-500">Simple booking, no double-sold seats.</p>
       </aside>
 
       <main className="flex items-center justify-center p-6">
         <form onSubmit={submit} className="animate-rise w-full max-w-sm space-y-5" noValidate>
           <div>
-            <p className="mb-6 text-xl font-extrabold lg:hidden">🎟️ TicketCraft</p>
-            <h1 className="text-3xl font-extrabold text-slate-900">{text.title}</h1>
+            <p className="mb-6 lg:hidden">
+              <Logo />
+            </p>
+            <h1 className="text-3xl font-semibold text-brand-600">{text.title}</h1>
             <p className="mt-1 text-slate-500">{text.subtitle}</p>
           </div>
 

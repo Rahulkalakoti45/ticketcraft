@@ -7,7 +7,6 @@ import { ErrorMessage, messageOf } from '../../components/ErrorMessage';
 import { Modal } from '../../components/Modal';
 import { EmptyState } from '../../components/States';
 import { useToast } from '../../components/Toast';
-import { categoryTheme } from '../../lib/categoryTheme';
 import { formatEventDate, formatMoney, formatPrice } from '../../lib/format';
 import { AddSeatsDialog } from './AddSeatsDialog';
 import { EventFormDialog } from './EventFormDialog';
@@ -45,25 +44,25 @@ export function AdminPage() {
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">Admin dashboard</h1>
+          <h1 className="text-3xl font-semibold text-brand-600">Admin dashboard</h1>
           <p className="mt-1 text-slate-500">Manage events and watch sales.</p>
         </div>
-        <Button onClick={() => setDialog({ kind: 'create' })}>＋ New event</Button>
+        <Button onClick={() => setDialog({ kind: 'create' })}>+ New event</Button>
       </div>
 
       <section className="my-8 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Sales summary">
-        <Stat label="Revenue" value={totals ? formatMoney(totals.revenue) : '—'} accent="from-emerald-500 to-teal-500" />
-        <Stat label="Tickets sold" value={totals?.ticketsSold ?? '—'} accent="from-fuchsia-500 to-pink-500" />
-        <Stat label="Upcoming events" value={totals?.upcomingEvents ?? '—'} accent="from-indigo-500 to-sky-500" />
-        <Stat label="Seats on sale" value={totals?.seatsAvailable ?? '—'} accent="from-amber-500 to-orange-500" />
+        <Stat label="Revenue" value={totals ? formatMoney(totals.revenue) : '—'} />
+        <Stat label="Tickets sold" value={totals?.ticketsSold ?? '—'} />
+        <Stat label="Upcoming events" value={totals?.upcomingEvents ?? '—'} />
+        <Stat label="Seats on sale" value={totals?.seatsAvailable ?? '—'} />
       </section>
 
       {events.isError && <ErrorMessage message={messageOf(events.error)} />}
-      {events.data?.length === 0 && <EmptyState emoji="🗓️" title="No upcoming events">Create the first one.</EmptyState>}
+      {events.data?.length === 0 && <EmptyState title="No upcoming events">Create the first one.</EmptyState>}
       {events.data && events.data.length > 0 && (
-        <div className="overflow-x-auto rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
+        <div className="overflow-x-auto rounded-2xl border border-brand-100 bg-white">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            <thead className="bg-brand-50 text-xs font-semibold tracking-wider text-brand-600 uppercase">
               <tr>
                 <th className="px-5 py-3">Event</th>
                 <th className="px-5 py-3">Date</th>
@@ -80,15 +79,8 @@ export function AdminPage() {
                 return (
                   <tr key={e.id} className="hover:bg-slate-50/60">
                     <td className="px-5 py-3">
-                      <div className="flex items-center gap-3">
-                        <span className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${categoryTheme[e.category].gradient}`} aria-hidden>
-                          {categoryTheme[e.category].emoji}
-                        </span>
-                        <div>
-                          <p className="font-semibold text-slate-900">{e.name}</p>
-                          <p className="font-mono text-xs text-slate-400">{e.code} · {e.venue}</p>
-                        </div>
-                      </div>
+                      <p className="font-semibold text-brand-900">{e.name}</p>
+                      <p className="font-mono text-xs text-slate-400">{e.code} · {e.venue}</p>
                     </td>
                     <td className="px-5 py-3 whitespace-nowrap text-slate-600">{formatEventDate(e.startsAt)}</td>
                     <td className="px-5 py-3 text-right">{formatPrice(e.ticketPrice)}</td>
@@ -146,12 +138,11 @@ export function AdminPage() {
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: string | number; accent: string }) {
+function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accent}`} aria-hidden />
+    <div className="rounded-2xl border border-brand-100 bg-brand-50 p-5">
       <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{label}</p>
-      <p className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">{value}</p>
+      <p className="mt-2 font-display text-2xl font-semibold text-brand-600 sm:text-3xl">{value}</p>
     </div>
   );
 }

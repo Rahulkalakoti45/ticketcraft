@@ -37,7 +37,7 @@ export function BookingDialog({ event, onClose, onConfirm }: Props) {
         {event.venue} · {formatEventDate(event.startsAt)}
       </p>
 
-      <div className="my-6 flex items-center justify-between rounded-2xl bg-slate-50 p-4">
+      <div className="my-6 flex items-center justify-between rounded-2xl bg-brand-50 p-4">
         <span className="text-sm font-medium text-slate-700">Tickets</span>
         <div className="flex items-center gap-3">
           <StepButton label="Remove a ticket" onClick={() => setTickets((t) => t - 1)} disabled={tickets <= 1}>
@@ -56,7 +56,7 @@ export function BookingDialog({ event, onClose, onConfirm }: Props) {
         <span className="text-sm text-slate-500">
           {formatPrice(event.ticketPrice)} × {tickets}
         </span>
-        <span data-testid="booking-total" className="text-2xl font-extrabold text-slate-900">
+        <span data-testid="booking-total" className="text-2xl font-bold text-brand-900">
           {formatPrice(total)}
         </span>
       </div>
@@ -79,7 +79,7 @@ function StepButton({ label, ...rest }: { label: string } & React.ButtonHTMLAttr
     <button
       type="button"
       aria-label={label}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg font-bold text-slate-700 shadow ring-1 ring-slate-200 hover:bg-slate-100 disabled:opacity-40"
+      className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg font-bold text-brand-600 ring-1 ring-brand-200 hover:bg-brand-100 disabled:opacity-40"
       {...rest}
     />
   );

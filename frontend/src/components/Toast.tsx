@@ -22,8 +22,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role="status"
-            className={`animate-rise rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-xl ${
-              t.tone === 'success' ? 'bg-emerald-600' : 'bg-rose-600'
+            className={`animate-rise rounded-full px-5 py-3 text-sm font-semibold text-white shadow-lg ${
+              t.tone === 'success' ? 'bg-brand-600' : 'bg-rose-600'
             }`}
           >
             {t.message}

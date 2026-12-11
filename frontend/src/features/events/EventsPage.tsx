@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import confetti from 'canvas-confetti';
 import { api } from '../../api/client';
 import type { EventFilters, TicketEvent } from '../../api/types';
 import { CardSkeletons, EmptyState } from '../../components/States';
@@ -34,26 +33,19 @@ export function EventsPage() {
       setSelected(null);
       queryClient.invalidateQueries({ queryKey: ['events'] });
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-        confetti({ particleCount: 120, spread: 80, origin: { y: 0.7 } });
-      }
-      toast(`Booked ${plural(booking.tickets, 'ticket')} for ${booking.event.name} 🎉`);
+      toast(`Booked ${plural(booking.tickets, 'ticket')} for ${booking.event.name}`);
     },
     onError: () => queryClient.invalidateQueries({ queryKey: ['events'] }),
   });
 
   return (
     <main>
-      <section className="relative overflow-hidden bg-slate-950 pb-10 text-white">
-        <div className="absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-fuchsia-600/30 blur-3xl" aria-hidden />
-        <div className="absolute top-10 right-0 h-80 w-80 rounded-full bg-indigo-600/30 blur-3xl" aria-hidden />
-        <div className="relative mx-auto max-w-6xl space-y-8 px-4 pt-10 sm:pt-14">
+      <section className="border-b border-brand-100 bg-brand-50">
+        <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:py-14">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold tracking-widest text-fuchsia-300 uppercase">Hi {user?.name.split(' ')[0]} 👋</p>
-            <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Find your next{' '}
-              <span className="bg-gradient-to-r from-fuchsia-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">unforgettable</span> night.
-            </h1>
+            <p className="text-sm font-semibold text-brand-500">Hi {user?.name.split(' ')[0]}</p>
+            <h1 className="mt-2 text-4xl font-semibold text-brand-600 sm:text-5xl">Find your next event.</h1>
+            <p className="mt-3 text-slate-600">Concerts, conferences, sports and theatre. Pick one and book your seats.</p>
           </div>
           <SearchFilters filters={filters} onChange={setFilters} />
         </div>
@@ -61,14 +53,14 @@ export function EventsPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-10" aria-labelledby="events-heading">
         <div className="mb-6 flex items-baseline justify-between">
-          <h2 id="events-heading" className="text-2xl font-extrabold text-slate-900">Upcoming events</h2>
+          <h2 id="events-heading" className="text-2xl font-semibold text-brand-900">Upcoming events</h2>
           {events.data && <p className="text-sm text-slate-500">{plural(events.data.length, 'event')}</p>}
         </div>
 
         {events.isPending && <CardSkeletons />}
         {events.isError && <ErrorMessage message={messageOf(events.error)} />}
         {events.data?.length === 0 && (
-          <EmptyState emoji="🔭" title="No events match">
+          <EmptyState title="No events match">
             Try another search or clear the filters.
           </EmptyState>
         )}

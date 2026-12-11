@@ -4,7 +4,6 @@ import { EventsPage } from './EventsPage';
 import { jsonResponse, renderAt } from '../../test/renderWithProviders';
 import { anEvent, aBooking, fakeApi, signInAs } from '../../test/fakeApi';
 
-vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
 describe('EventsPage', () => {
   beforeEach(() => {
@@ -51,7 +50,7 @@ describe('EventsPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add a ticket' }));
     await userEvent.click(within(dialog).getByRole('button', { name: /confirm booking/i }));
 
-    expect(await screen.findByText('Booked 2 tickets for Rock Night 🎉')).toBeInTheDocument();
+    expect(await screen.findByText('Booked 2 tickets for Rock Night')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

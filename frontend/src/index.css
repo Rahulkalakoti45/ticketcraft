@@ -1,12 +1,25 @@
 @import 'tailwindcss';
 
+/* Simple and neat: deep forest green, a lime accent, pale mint surfaces and serif headings. */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
+  --font-sans: 'Inclusive Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --color-brand-50: #f0fbf6;
+  --color-brand-100: #dcf3e8;
+  --color-brand-200: #bfe3d3;
+  --color-brand-500: #1f8a70;
+  --color-brand-600: #014d43;
+  --color-brand-700: #013a33;
+  --color-brand-900: #0f2a25;
+  --color-accent: #dbfa84;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
 
 @keyframes rise {

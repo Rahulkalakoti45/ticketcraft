@@ -43,21 +43,21 @@ export function MyBookingsPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900">My bookings</h1>
+      <h1 className="text-3xl font-semibold text-brand-600">My bookings</h1>
       <p className="mt-1 text-slate-500">Your tickets, ready to scan at the door.</p>
 
-      <div className="my-6 inline-flex rounded-2xl bg-slate-200/70 p-1" role="tablist" aria-label="Booking filter">
+      <div className="my-6 inline-flex rounded-full bg-brand-50 p-1" role="tablist" aria-label="Booking filter">
         {(Object.keys(inTab) as Tab[]).map((t) => (
           <button
             key={t}
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold capitalize transition ${
-              tab === t ? 'bg-white text-slate-900 shadow' : 'text-slate-600 hover:text-slate-900'
+            className={`rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
+              tab === t ? 'bg-brand-600 text-white' : 'text-slate-600 hover:text-brand-600'
             }`}
           >
-            {t} <span className="text-slate-400">{counts[t]}</span>
+            {t} <span className="opacity-70">{counts[t]}</span>
           </button>
         ))}
       </div>
@@ -65,7 +65,7 @@ export function MyBookingsPage() {
       {bookings.isPending && <CardSkeletons count={2} />}
       {bookings.isError && <ErrorMessage message={messageOf(bookings.error)} />}
       {bookings.data && shown.length === 0 && (
-        <EmptyState emoji="🎫" title={tab === 'upcoming' ? 'No upcoming bookings' : `No ${tab} bookings`}>
+        <EmptyState title={tab === 'upcoming' ? 'No upcoming bookings' : `No ${tab} bookings`}>
           {tab === 'upcoming' && (
             <>
               Find something you love on the <Link to="/" className="font-semibold text-brand-600 hover:underline">events page</Link>.

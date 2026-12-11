@@ -20,17 +20,17 @@ export function Modal({ title, onClose, children }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
-      <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-brand-900/40" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="animate-rise relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl outline-none"
+        className="animate-rise relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl outline-none"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-lg font-bold text-slate-900">
+          <h2 id={titleId} className="text-xl font-semibold text-brand-600">
             {title}
           </h2>
           <button
