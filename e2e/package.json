@@ -1,0 +1,17 @@
+{
+  "name": "ticketcraft-e2e",
+  "version": "1.0.0",
+  "description": "End-to-end tests",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  },
+  "private": true
+}
