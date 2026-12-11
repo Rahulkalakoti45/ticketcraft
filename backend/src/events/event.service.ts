@@ -37,8 +37,12 @@ export class EventService {
     return this.uniqueCode(changes.code, () => this.events.update(id, changes));
   }
 
+  /** Events with confirmed bookings stay, so no customer silently loses a ticket. */
   async delete(id: string): Promise<void> {
     await this.get(id);
+    if ((await this.events.countConfirmedBookings(id)) > 0) {
+      throw conflict('EVENT_HAS_BOOKINGS', 'This event has confirmed bookings and cannot be deleted');
+    }
     await this.events.delete(id);
   }
 

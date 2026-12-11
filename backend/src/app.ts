@@ -12,6 +12,9 @@ import { requireAuth } from './auth/auth.middleware';
 import { PrismaEventRepository } from './events/event.repository';
 import { EventService } from './events/event.service';
 import { eventRoutes } from './events/event.routes';
+import { PrismaBookingRepository } from './bookings/booking.repository';
+import { BookingService } from './bookings/booking.service';
+import { bookingRoutes, eventBookingRoutes } from './bookings/booking.routes';
 
 export interface AppDependencies {
   prisma: PrismaClient;
@@ -36,11 +39,14 @@ export function createApp({ prisma, config, clock = systemClock }: AppDependenci
   const tokens = new TokenService(config.jwtSecret, config.jwtExpiresIn);
   const auth = new AuthService(prisma, tokens, config.bcryptRounds);
 
-  const events = new EventService(new PrismaEventRepository(prisma), clock);
+  const eventRepository = new PrismaEventRepository(prisma);
+  const events = new EventService(eventRepository, clock);
+  const bookings = new BookingService(new PrismaBookingRepository(prisma), eventRepository, clock);
   const authenticated = requireAuth(tokens);
 
   app.use('/api/auth', authRoutes(auth));
-  app.use('/api/events', authenticated, eventRoutes(events));
+  app.use('/api/events', authenticated, eventBookingRoutes(bookings), eventRoutes(events));
+  app.use('/api/bookings', authenticated, bookingRoutes(bookings));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
