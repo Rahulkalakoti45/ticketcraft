@@ -12,19 +12,16 @@ export class BookingService {
     private readonly clock: Clock,
   ) {}
 
+  /**
+   * The database decides: reserve() takes the seats only if the event exists,
+   * has not started and has enough seats left. If it refuses, we look up why.
+   * This keeps one source of truth and saves a query on every successful booking.
+   */
   async book(userId: string, eventId: string, tickets: number): Promise<Booking> {
     const now = this.clock.now();
-    const event = await this.events.findById(eventId);
-    if (!event) throw notFound('Event');
-    this.assertBookable(event, tickets, now);
-
     const booking = await this.bookings.reserve({ userId, eventId, tickets, now });
     if (booking) return booking;
-
-    // Another request took the seats between our check and our update.
-    const latest = await this.events.findById(eventId);
-    if (latest) this.assertBookable(latest, tickets, now);
-    throw notEnoughSeats(latest?.seatsAvailable ?? 0);
+    throw await this.whyNotBookable(eventId, now);
   }
 
   async cancel(userId: string, bookingId: string): Promise<Booking> {
@@ -49,9 +46,11 @@ export class BookingService {
     return booking.status === 'CONFIRMED' && !hasStarted(booking.event, this.clock.now());
   }
 
-  private assertBookable(event: Event, tickets: number, now: Date) {
-    if (hasStarted(event, now)) throw eventStarted('booked');
-    if (tickets > event.seatsAvailable) throw notEnoughSeats(event.seatsAvailable);
+  private async whyNotBookable(eventId: string, now: Date) {
+    const event = await this.events.findById(eventId);
+    if (!event) return notFound('Event');
+    if (hasStarted(event, now)) return eventStarted('booked');
+    return notEnoughSeats(event.seatsAvailable);
   }
 }
 

@@ -151,3 +151,10 @@ describe('EventService (unit): exact messages and edge cases', () => {
     expect(events.lastSearch).toEqual({ filters: { name: 'x' }, now: new Date('2027-01-01T10:00:00Z') });
   });
 });
+
+it('updates fields other than the code without checking codes', async () => {
+  const { service, events } = setup();
+  const event = events.add();
+
+  await expect(service.update(event.id, { name: 'Renamed' })).resolves.toMatchObject({ name: 'Renamed' });
+});

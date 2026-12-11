@@ -28,6 +28,8 @@ export class InMemoryEventRepository implements EventRepository {
     return this.events.get(id) ?? null;
   }
   async findByCode(code: string) {
+    // Like Prisma, a lookup by an undefined unique field is a programming error.
+    if (code === undefined) throw new Error('findByCode called without a code');
     return [...this.events.values()].find((e) => e.code === code) ?? null;
   }
   async listUpcoming(now: Date) {
