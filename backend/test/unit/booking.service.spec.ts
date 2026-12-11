@@ -135,3 +135,94 @@ describe('BookingService (unit)', () => {
     });
   });
 });
+
+describe('BookingService (unit): exact messages and edge cases', () => {
+  it('names what was not found', async () => {
+    const { service } = setup();
+
+    expect(await errorOf(() => service.book('u1', 'missing', 1))).toMatchObject({ message: 'Event not found' });
+    expect(await errorOf(() => service.cancel('u1', 'missing'))).toMatchObject({ message: 'Booking not found' });
+  });
+
+  it('allows booking exactly the seats that are left', async () => {
+    const { service, events } = setup();
+    const event = events.add({ seatsAvailable: 3 });
+
+    const booking = await service.book('u1', event.id, 3);
+
+    expect(booking.tickets).toBe(3);
+    expect(events.events.get(event.id)!.seatsAvailable).toBe(0);
+  });
+
+  it('explains why a started event cannot be booked', async () => {
+    const { service, events, clock } = setup();
+    const event = events.add({ startsAt: clock.now() });
+
+    const err = await errorOf(() => service.book('u1', event.id, 1));
+
+    expect(err.message).toBe('This event has already started and can no longer be booked');
+  });
+
+  it('reports EVENT_STARTED when the event started before a lost race was re-checked', async () => {
+    const { service, events, bookings, clock } = setup();
+    const event = events.add({ startsAt: new Date('2027-01-01T10:00:01Z') });
+    bookings.loseNextRace = true;
+    clock.set('2027-01-01T10:00:01Z');
+
+    const err = await errorOf(() => service.book('u1', event.id, 1));
+
+    expect(err.code).toBe('EVENT_STARTED');
+  });
+
+  it('explains the cancel rules in its messages', async () => {
+    const { service, events, clock } = setup();
+    const event = events.add({ startsAt: new Date('2027-01-01T12:00:00Z') });
+    const first = await service.book('u1', event.id, 1);
+    const second = await service.book('u1', event.id, 1);
+    await service.cancel('u1', first.id);
+
+    expect(await errorOf(() => service.cancel('u2', second.id))).toMatchObject({
+      message: 'You can only cancel your own bookings',
+    });
+    expect(await errorOf(() => service.cancel('u1', first.id))).toMatchObject({
+      message: 'This booking is already cancelled',
+    });
+    clock.set('2027-01-01T12:00:00Z');
+    expect(await errorOf(() => service.cancel('u1', second.id))).toMatchObject({
+      message: 'This event has already started and can no longer be cancelled',
+    });
+  });
+
+  it('says ALREADY_CANCELLED, not EVENT_STARTED, for a cancelled booking of a past event', async () => {
+    const { service, events, clock } = setup();
+    const event = events.add({ startsAt: new Date('2027-01-01T12:00:00Z') });
+    const booking = await service.book('u1', event.id, 1);
+    await service.cancel('u1', booking.id);
+    clock.set('2027-01-02T00:00:00Z');
+
+    const err = await errorOf(() => service.cancel('u1', booking.id));
+
+    expect(err.code).toBe('ALREADY_CANCELLED');
+  });
+
+  it('reports ALREADY_CANCELLED when a concurrent request cancelled first', async () => {
+    const { service, events, bookings } = setup();
+    const booking = await service.book('u1', events.add().id, 1);
+    bookings.loseNextCancelRace = true;
+
+    const err = await errorOf(() => service.cancel('u1', booking.id));
+
+    expect(err.code).toBe('ALREADY_CANCELLED');
+  });
+
+  it("lists only the user's bookings", async () => {
+    const { service, events } = setup();
+    const event = events.add();
+    await service.book('u1', event.id, 1);
+    await service.book('u2', event.id, 2);
+
+    const mine = await service.listForUser('u1');
+
+    expect(mine.map((b) => b.userId)).toEqual(['u1']);
+  });
+});

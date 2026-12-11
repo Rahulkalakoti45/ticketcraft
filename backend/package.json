@@ -13,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:seed:prod": "node dist/prisma/seed.js",
+    "start:prod": "prisma migrate deploy && node dist/src/server.js",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:mutation": "stryker run"
   },
   "type": "commonjs",
   "dependencies": {
@@ -28,6 +32,9 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

@@ -33,13 +33,26 @@ export class InMemoryEventRepository implements EventRepository {
   async listUpcoming(now: Date) {
     return [...this.events.values()].filter((e) => e.startsAt > now);
   }
-  async search(_filters: unknown, now: Date) {
+  lastSearch: { filters: unknown; now: Date } | null = null;
+  async search(filters: unknown, now: Date) {
+    this.lastSearch = { filters, now };
     return this.listUpcoming(now);
   }
+  /** Makes the next write fail, e.g. with a database error. */
+  failNextWrite: Error | null = null;
+
+  private maybeFail() {
+    const error = this.failNextWrite;
+    this.failNextWrite = null;
+    if (error) throw error;
+  }
+
   async create(event: NewEvent) {
+    this.maybeFail();
     return this.add(event);
   }
   async update(id: string, changes: EventChanges) {
+    this.maybeFail();
     const updated = { ...this.events.get(id)!, ...changes };
     this.events.set(id, updated);
     return updated;
@@ -88,9 +101,15 @@ export class InMemoryBookingRepository implements BookingRepository {
     return booking;
   }
 
+  /** Simulates a concurrent request cancelling the booking first. */
+  loseNextCancelRace = false;
+
   async cancel(bookingId: string, now: Date) {
     const booking = this.bookings.get(bookingId);
-    if (!booking || booking.status === 'CANCELLED') return null;
+    if (this.loseNextCancelRace || !booking || booking.status === 'CANCELLED') {
+      this.loseNextCancelRace = false;
+      return null;
+    }
     const event = this.events.events.get(booking.eventId)!;
     await this.events.update(event.id, { seatsAvailable: event.seatsAvailable + booking.tickets });
     const cancelled: Booking = { ...booking, status: 'CANCELLED', cancelledAt: now };
