@@ -2,6 +2,10 @@
 
 A full-stack event ticket booking system, built test-first. Users find concerts, conferences, sports and theatre events, book seats and get a QR ticket; admins manage events and watch sales.
 
+### 🌐 Live demo: **https://ticketcraft-production.up.railway.app**
+
+Log in as `demo@ticketcraft.dev` / `Demo@12345`, or as admin with `admin@ticketcraft.dev` / `Admin@12345`. API docs: [/api/docs](https://ticketcraft-production.up.railway.app/api/docs).
+
 ![Events page](docs/screenshots/02-events.png)
 
 **Highlights**
@@ -10,7 +14,7 @@ A full-stack event ticket booking system, built test-first. Users find concerts,
 - 🧪 **182 automated tests**: 122 backend (unit and integration against real PostgreSQL), 58 frontend, and end-to-end tests in a real browser. Backend coverage 94%, frontend 89%.
 - 🧬 **Mutation testing** with Stryker scores **97.5%** on the business logic: the tests catch deliberately broken code, not just run it ([how it changed the design](docs/decisions.md#2-the-database-decides-the-service-explains)).
 - 🔴🟢🔵 **Red → green → refactor** is visible in the commit history: every feature starts with a `test:` commit that fails.
-- 🐳 One-command setup with Docker, a CI pipeline on GitHub Actions, and interactive API docs.
+- 🚀 Deployed on Railway; one-command local setup with Docker; CI on GitHub Actions; interactive API docs.
 
 ---
 
@@ -216,11 +220,24 @@ Each feature is a pair of commits: `test: add failing tests for …` followed by
 
 ## Deployment
 
-The app deploys as **one service**: the root `Dockerfile` builds the web app and the API into one image, the API serves the web app, and each start applies database migrations and loads the demo data (without touching existing bookings).
+**Live:** https://ticketcraft-production.up.railway.app (Railway: one service plus a PostgreSQL database).
 
-**Render (free):** Render dashboard → **New → Blueprint** → choose this repository → **Apply**. `render.yaml` creates the PostgreSQL database and the web service and wires them together. Free services sleep when idle, so the first visit can take about a minute.
+The app deploys as **one service**: the root `Dockerfile` builds the web app and the API into one image, the API serves the web app, and each start applies database migrations and loads the demo data without touching existing bookings. The service needs two settings: `DATABASE_URL` and `JWT_SECRET`.
 
-Any host that runs a Dockerfile works the same way: set `DATABASE_URL` and `JWT_SECRET`.
+**Railway** (how the live demo runs):
+
+```bash
+railway init --name ticketcraft
+railway add --database postgres
+railway add --service ticketcraft --variables 'DATABASE_URL=${{Postgres.DATABASE_URL}}'
+openssl rand -hex 32 | railway variable set JWT_SECRET --stdin --service ticketcraft
+railway up --service ticketcraft
+railway domain --service ticketcraft
+```
+
+**Render** (free alternative): Render dashboard → **New → Blueprint** → this repository → **Apply**. `render.yaml` creates the database and the service.
+
+**Check a deployment** with the browser journeys: `cd e2e && BASE_URL=https://your-app.example npm test`. They pass against the live demo.
 
 ## My AI Usage
 
