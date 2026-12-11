@@ -216,11 +216,11 @@ Each feature is a pair of commits: `test: add failing tests for …` followed by
 
 ## Deployment
 
-The project is ready to deploy; the live link will go here once it is up.
+The app deploys as **one service**: the root `Dockerfile` builds the web app and the API into one image, the API serves the web app, and each start applies database migrations and loads the demo data (without touching existing bookings).
 
-1. **Database:** create a free PostgreSQL database on [Neon](https://neon.tech) and copy its connection string.
-2. **API on Render:** New → Blueprint → this repository (uses `render.yaml`). Set `DATABASE_URL` and `CORS_ORIGIN` (your Vercel URL). Migrations run on start. Seed once from the Render shell: `npm run db:seed:prod`.
-3. **Web app on Vercel:** import the repository, set the root directory to `frontend`, and the environment variable `VITE_API_URL` to the Render URL (for example `https://ticketcraft-api.onrender.com`).
+**Render (free):** Render dashboard → **New → Blueprint** → choose this repository → **Apply**. `render.yaml` creates the PostgreSQL database and the web service and wires them together. Free services sleep when idle, so the first visit can take about a minute.
+
+Any host that runs a Dockerfile works the same way: set `DATABASE_URL` and `JWT_SECRET`.
 
 ## My AI Usage
 
