@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { Button } from '../../components/Button';
 import { ErrorMessage, messageOf } from '../../components/ErrorMessage';
+import { Field, inputClass } from '../../components/Field';
 import { useAuth } from './AuthContext';
 
 type Mode = 'login' | 'register';
@@ -108,25 +109,6 @@ export function AuthPage({ mode }: { mode: Mode }) {
           </p>
         </form>
       </main>
-    </div>
-  );
-}
-
-export const inputClass =
-  'w-full rounded-xl border-0 bg-white px-4 py-2.5 text-slate-900 shadow-sm ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
-
-export function Field({ label, name, error, children }: { label: string; name: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={name} className="block text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p id={`${name}-error`} className="text-xs font-medium text-rose-600">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

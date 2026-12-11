@@ -5,7 +5,7 @@ import { Button } from '../../components/Button';
 import { ErrorMessage, messageOf } from '../../components/ErrorMessage';
 import { Modal } from '../../components/Modal';
 import { categoryLabel } from '../../lib/format';
-import { Field, inputClass } from '../auth/AuthPage';
+import { Field, inputClass } from '../../components/Field';
 
 interface Props {
   event?: TicketEvent;
