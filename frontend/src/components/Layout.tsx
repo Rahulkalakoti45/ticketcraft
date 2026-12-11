@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+  `rounded-full px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${
     isActive ? 'bg-white/15 text-white' : 'text-slate-300 hover:text-white'
   }`;
 
@@ -18,11 +18,14 @@ export function Layout() {
           </NavLink>
           <div className="flex items-center gap-1 sm:gap-2">
             <NavLink to="/" end className={linkClass}>Events</NavLink>
-            <NavLink to="/bookings" className={linkClass}>My bookings</NavLink>
+            <NavLink to="/bookings" className={linkClass}>
+              <span className="sm:hidden">Bookings</span>
+              <span className="hidden sm:inline">My bookings</span>
+            </NavLink>
             {user?.role === 'ADMIN' && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
             <span className="mx-1 hidden h-6 w-px bg-white/20 sm:block" aria-hidden />
             <span className="hidden text-sm text-slate-300 md:inline">Hi, {user?.name.split(' ')[0]}</span>
-            <button onClick={logout} className="rounded-full px-3 py-1.5 text-sm font-semibold text-slate-300 hover:text-white">
+            <button onClick={logout} className="rounded-full px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap text-slate-300 hover:text-white sm:px-3">
               Log out
             </button>
           </div>
