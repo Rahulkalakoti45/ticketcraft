@@ -13,7 +13,10 @@ import glob, json, os, re, sys
 src_dir, out_dir, words = sys.argv[1], sys.argv[2], sys.argv[3:]
 if not words:
     sys.exit("Pass at least one word to redact")
-pattern = re.compile('|'.join(re.escape(w) for w in words) + r'|[A-Za-z0-9._%+-]+@gmail\.com', re.I)
+# A secret given by its first characters is redacted to its end, not just the part passed.
+def to_regex(word):
+    return re.escape(word) + ('[0-9a-f]*' if re.fullmatch(r'[0-9a-f]{8,}', word) else '')
+pattern = re.compile('|'.join(to_regex(w) for w in sorted(words, key=len, reverse=True)) + r'|[A-Za-z0-9._%+-]+@gmail\.com', re.I)
 files = sorted(glob.glob(os.path.join(src_dir, '*.jsonl')))
 rows = {f: [json.loads(line) for line in open(f)] for f in files}
 
