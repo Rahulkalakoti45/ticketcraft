@@ -8,7 +8,7 @@ strip() { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
 
 backend=$(cd "$ROOT/backend" && npx vitest run --coverage --coverage.reporter=text --reporter=verbose 2>&1 | strip)
 frontend=$(cd "$ROOT/frontend" && npx vitest run --coverage --coverage.reporter=text --reporter=verbose 2>&1 | strip)
-mutation=$(cd "$ROOT/backend" && npx stryker run --reporters clear-text 2>&1 | strip | grep -E '\|' || true)
+mutation=$(cd "$ROOT/backend" && npx stryker run --reporters clear-text 2>&1 | strip | grep -E '\|' | grep -vE '^[+-] ' || true)
 e2e=$(cd "$ROOT/e2e" && npx playwright test --reporter=list 2>&1 | strip || true)
 
 summary() { echo "$1" | grep -E '^ +(Test Files|Tests) ' | sed 's/^ *//'; }
