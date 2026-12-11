@@ -1,0 +1,20 @@
+# Render blueprint for the API. Create a PostgreSQL database (Render or Neon),
+# then set DATABASE_URL and CORS_ORIGIN (your Vercel URL) in the dashboard.
+services:
+  - type: web
+    name: ticketcraft-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && node dist/src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: "22"
